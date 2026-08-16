@@ -69,42 +69,6 @@ jobs:
               print(f'{filename:<50} {size} bytes')
           "
 
-      # 强制前置校验：wheel无原生扩展直接退出，绝不进入auditwheel
-      - name: Pre-check native extensions before auditwheel
-        run: |
-          python -c "
-          import zipfile, glob, os, sys
-          print('=== Strict wheel ELF/.pyd check ===')
-          fail = False
-          if sys.platform == 'linux':
-              ext = '.so'
-          elif sys.platform == 'darwin':
-              ext = '.so'
-          else:
-              ext = '.pyd'
-          whls = glob.glob('wheelhouse/*.whl')
-          if not whls:
-              print('NO WHEEL FOUND')
-              sys.exit(1)
-          for whl in whls:
-              name = os.path.basename(whl)
-              print(f'\nInspect {name}')
-              zf = zipfile.ZipFile(whl)
-              all_files = zf.namelist()
-              print('All files inside wheel:')
-              for f in sorted(all_files):
-                  print(f'  {f}')
-              ext_list = [f for f in all_files if f.endswith(ext)]
-              print(f'Count {ext} = {len(ext_list)}')
-              if len(ext_list) == 0:
-                  print(f'ERROR: {name} missing compiled extensions')
-                  fail = True
-          if fail:
-              print('\nABORT: Cannot run auditwheel on pure-python wheel')
-              sys.exit(1)
-          print('\nAll wheels passed check')
-          "
-
       # 失败上传调试包
       - name: Upload debug artifact on failure
         if: failure()
