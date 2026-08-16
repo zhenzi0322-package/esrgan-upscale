@@ -108,8 +108,8 @@ jobs:
 
       - name: Publish to product
         env:
-          TWINE_USERNAME: ${{ secrets.USERNAME }}
-          TWINE_PASSWORD: ${{ secrets.PASSWORD }}
+          TWINE_USERNAME: ${{ secrets.REPO_USERNAME }}
+          TWINE_PASSWORD: ${{ secrets.REPO_PASSWORD }}
         run: |
           python -m pip install --upgrade twine
           twine upload --repository-url https://packages.aliyun.com/60b5e1fcdbbed34fe0f0a580/pypi/repo-wgnku dist/*
